@@ -151,15 +151,17 @@ def main() -> None:
     if run_type in ("R4", "R5", "R6", "R7") and args.mask is None:
         raise SystemExit(f"Run type {run_type} requires --mask <path/to/mask.pt>.")
 
-    model_dtype = torch.bfloat16 if args.bf16 else torch.float32
-    print(f"[{run_type}/{stage}] Loading student {args.model_id} on {device} ({model_dtype})...")
-    model = Lfm2ForCausalLM.from_pretrained(args.model_id, torch_dtype=model_dtype).to(device)
+    # The optimizer updates the student weights in place, so keep them in fp32. At
+    # lr=3e-5, most AdamW updates round to zero in bf16. Autocast runs the bf16 forward.
+    print(f"[{run_type}/{stage}] Loading student {args.model_id} on {device} ({torch.float32})...")
+    model = Lfm2ForCausalLM.from_pretrained(args.model_id, torch_dtype=torch.float32).to(device)
 
     teacher = None
     if args.kl_weight != 0.0:
         teacher_id = args.teacher_id or args.model_id
-        print(f"[{run_type}/{stage}] Loading frozen teacher {teacher_id}...")
-        teacher = Lfm2ForCausalLM.from_pretrained(teacher_id, torch_dtype=model_dtype).to(device)
+        teacher_dtype = torch.bfloat16 if args.bf16 else torch.float32
+        print(f"[{run_type}/{stage}] Loading frozen teacher {teacher_id} ({teacher_dtype})...")
+        teacher = Lfm2ForCausalLM.from_pretrained(teacher_id, torch_dtype=teacher_dtype).to(device)
         teacher.eval()
         for p in teacher.parameters():
             p.requires_grad_(False)

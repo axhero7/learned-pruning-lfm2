@@ -175,17 +175,18 @@ def _bench_mode(
 def main() -> None:
     args = parse_args()
     dev = torch.device(args.device)
-    model_dtype = torch.bfloat16 if args.bf16 else torch.float32
+    # Match scripts/train.py: fp32 student, bf16 teacher.
+    teacher_dtype = torch.bfloat16 if args.bf16 else torch.float32
 
     if args.random_init_350m:
-        print(f"Building random-init LFM2-350M on {dev} ({model_dtype})...")
+        print(f"Building random-init LFM2-350M on {dev} (teacher {teacher_dtype})...")
         cfg = make_lfm2_350m_config()
-        model = Lfm2ForCausalLM(cfg).to(device=dev, dtype=model_dtype)
-        teacher = Lfm2ForCausalLM(cfg).to(device=dev, dtype=model_dtype)
+        model = Lfm2ForCausalLM(cfg).to(device=dev, dtype=torch.float32)
+        teacher = Lfm2ForCausalLM(cfg).to(device=dev, dtype=teacher_dtype)
     else:
-        print(f"Loading {args.model_id} on {dev} ({model_dtype})...")
-        model = Lfm2ForCausalLM.from_pretrained(args.model_id, torch_dtype=model_dtype).to(dev)
-        teacher = Lfm2ForCausalLM.from_pretrained(args.model_id, torch_dtype=model_dtype).to(dev)
+        print(f"Loading {args.model_id} on {dev} (teacher {teacher_dtype})...")
+        model = Lfm2ForCausalLM.from_pretrained(args.model_id, torch_dtype=torch.float32).to(dev)
+        teacher = Lfm2ForCausalLM.from_pretrained(args.model_id, torch_dtype=teacher_dtype).to(dev)
 
     if args.grad_checkpointing:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})

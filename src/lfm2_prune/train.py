@@ -193,6 +193,20 @@ def _set_optimizer_lr(optimizer: torch.optim.Optimizer, lr: float) -> None:
         group["lr"] = lr
 
 
+def _require_fp32(params: Iterable[torch.nn.Parameter]) -> None:
+    """Raise if any trainable weight is not fp32.
+
+    AdamW updates weights in place. In bf16, an update smaller than half the spacing
+    between adjacent values rounds to zero, so most weights never change.
+    """
+    bad = sorted({str(p.dtype) for p in params if p.dtype != torch.float32})
+    if bad:
+        raise ValueError(
+            f"Trainable weights must be fp32, got {', '.join(bad)}. "
+            "Load the student in fp32 and set cfg.bf16=True for bf16 autocast."
+        )
+
+
 def _maybe_sync_device(dev: torch.device) -> None:
     if dev.type == "cuda":
         torch.cuda.synchronize(dev)
@@ -266,6 +280,7 @@ def run_gate_stage(
     ).to(device=dev)
 
     model_params = [p for p in model.parameters() if p.requires_grad]
+    _require_fp32(model_params)
     model_opt = (
         torch.optim.AdamW(model_params, lr=cfg.model_lr, weight_decay=cfg.weight_decay)
         if model_params
@@ -478,6 +493,7 @@ def run_recovery_stage(
     if cfg.grad_checkpointing:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
+    _require_fp32(model.parameters())
     for p in model.parameters():
         p.requires_grad_(True)
     model.train()
