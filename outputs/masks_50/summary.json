@@ -1,0 +1,33 @@
+{
+  "target_kept": 0.5,
+  "masks": [
+    {
+      "name": "R4_global",
+      "kept_params": 143685347,
+      "total_prunable": 287374080,
+      "kept_fraction": 0.4999941087240714
+    },
+    {
+      "name": "R5_uniform",
+      "kept_params": 143703808,
+      "total_prunable": 287374080,
+      "kept_fraction": 0.500058349034123
+    },
+    {
+      "name": "R6_layer_drop",
+      "kept_params": 141584000,
+      "total_prunable": 287374080,
+      "kept_fraction": 0.4926818730485366,
+      "dropped_layers": [
+        12,
+        6,
+        7,
+        11,
+        9,
+        13,
+        3,
+        4
+      ]
+    }
+  ]
+}

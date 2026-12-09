@@ -1,0 +1,155 @@
+{
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "config": {
+    "batch_size": 1,
+    "prompt_len": 512,
+    "decode_steps": 64,
+    "warmup": 5,
+    "iters": 20,
+    "tiny": false,
+    "random_weights": false
+  },
+  "results": [
+    {
+      "name": "R0_unpruned",
+      "prunable_params_kept": 287374080,
+      "prunable_params_total": 287374080,
+      "kept_pct": 100.0,
+      "prefill_speedup": 1.0,
+      "decode_speedup": 1.0,
+      "batch_size": 1,
+      "prompt_len": 512,
+      "decode_steps": 64,
+      "prefill": {
+        "median_ms": 8.513577499999592,
+        "mean_ms": 8.519015950000064,
+        "std_ms": 0.0510981583995511,
+        "p95_ms": 8.580078200000685,
+        "min_ms": 8.411987000000565
+      },
+      "prefill_tok_per_s": 60139.23054086541,
+      "decode_total": {
+        "median_ms": 559.4933194999996,
+        "mean_ms": 559.4518621,
+        "std_ms": 1.120533750955499,
+        "p95_ms": 560.504650400001,
+        "min_ms": 556.7224139999994
+      },
+      "decode_ms_per_token": 8.742083117187494,
+      "decode_tok_per_s": 114.38921211283566
+    },
+    {
+      "name": "R2_50",
+      "prunable_params_kept": 143686912,
+      "prunable_params_total": 287374080,
+      "kept_pct": 49.99995545875258,
+      "prefill_speedup": 0.9944218389330579,
+      "decode_speedup": 1.0534828375824339,
+      "batch_size": 1,
+      "prompt_len": 512,
+      "decode_steps": 64,
+      "prefill": {
+        "median_ms": 8.561333999999476,
+        "mean_ms": 8.56156379999966,
+        "std_ms": 0.03319126926483542,
+        "p95_ms": 8.607559799996878,
+        "min_ms": 8.470104000000589
+      },
+      "prefill_tok_per_s": 59803.7642264665,
+      "decode_total": {
+        "median_ms": 531.0891639999973,
+        "mean_ms": 530.4487804499995,
+        "std_ms": 2.250135297727978,
+        "p95_ms": 533.2620902999998,
+        "min_ms": 526.993283000003
+      },
+      "decode_ms_per_token": 8.298268187499957,
+      "decode_tok_per_s": 120.50707176544903
+    },
+    {
+      "name": "R4_50",
+      "prunable_params_kept": 143685347,
+      "prunable_params_total": 287374080,
+      "kept_pct": 49.99941087240714,
+      "prefill_speedup": 0.9485577424185261,
+      "decode_speedup": 0.9943637077034058,
+      "batch_size": 1,
+      "prompt_len": 512,
+      "decode_steps": 64,
+      "prefill": {
+        "median_ms": 8.975286500000124,
+        "mean_ms": 8.968353499998827,
+        "std_ms": 0.047416809091310026,
+        "p95_ms": 9.03764049999971,
+        "min_ms": 8.874898999998493
+      },
+      "prefill_tok_per_s": 57045.53275263056,
+      "decode_total": {
+        "median_ms": 562.664661999996,
+        "mean_ms": 561.819422150001,
+        "std_ms": 4.449646580705711,
+        "p95_ms": 566.5683630500034,
+        "min_ms": 547.70027
+      },
+      "decode_ms_per_token": 8.791635343749938,
+      "decode_tok_per_s": 113.7444810777906
+    },
+    {
+      "name": "R5_50",
+      "prunable_params_kept": 143703808,
+      "prunable_params_total": 287374080,
+      "kept_pct": 50.00583490341231,
+      "prefill_speedup": 0.9797996915677739,
+      "decode_speedup": 0.9447950584558126,
+      "batch_size": 1,
+      "prompt_len": 512,
+      "decode_steps": 64,
+      "prefill": {
+        "median_ms": 8.689099999998007,
+        "mean_ms": 8.697406699999632,
+        "std_ms": 0.0333959467289725,
+        "p95_ms": 8.747668900003802,
+        "min_ms": 8.643364999997516
+      },
+      "prefill_tok_per_s": 58924.399535063174,
+      "decode_total": {
+        "median_ms": 592.1848495000006,
+        "mean_ms": 581.2913618999993,
+        "std_ms": 19.277309871774136,
+        "p95_ms": 598.3446450499919,
+        "min_ms": 552.9663690000035
+      },
+      "decode_ms_per_token": 9.25288827343751,
+      "decode_tok_per_s": 108.07436234486093
+    },
+    {
+      "name": "R6_49",
+      "prunable_params_kept": 141584000,
+      "prunable_params_total": 287374080,
+      "kept_pct": 49.26818730485366,
+      "prefill_speedup": 1.5292540483961452,
+      "decode_speedup": 1.5816544446923881,
+      "batch_size": 1,
+      "prompt_len": 512,
+      "decode_steps": 64,
+      "prefill": {
+        "median_ms": 5.567143999996915,
+        "mean_ms": 5.564428349997996,
+        "std_ms": 0.033617622400853496,
+        "p95_ms": 5.610309199998653,
+        "min_ms": 5.497892999997589
+      },
+      "prefill_tok_per_s": 91968.16177204752,
+      "decode_total": {
+        "median_ms": 353.7392894999982,
+        "mean_ms": 353.24646154999897,
+        "std_ms": 1.4501553084934384,
+        "p95_ms": 354.8280075499939,
+        "min_ms": 351.2703079999966
+      },
+      "decode_ms_per_token": 5.527176398437472,
+      "decode_tok_per_s": 180.9242057631269
+    }
+  ]
+}

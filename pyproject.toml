@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lfm2-prune"
+version = "0.1.0"
+description = "Learned hard-concrete structured pruning of LFM2.5-350M-Base"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "torch>=2.4.0",
+    "transformers>=4.55.0",
+    "safetensors>=0.4.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+train = [
+    "datasets>=3.0.0",
+    "accelerate>=1.0.0",
+    "wandb>=0.18.0",
+    "tqdm>=4.66.0",
+]
+eval = [
+    "lm-eval>=0.4.5",
+    "matplotlib>=3.9.0",
+    "scipy>=1.14.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lfm2_prune"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
