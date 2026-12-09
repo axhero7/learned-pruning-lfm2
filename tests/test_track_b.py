@@ -610,3 +610,34 @@ def test_r3_gates_only_freezes_non_folded_weights(tmp_path: Path) -> None:
     assert torch.equal(student.model.layers[0].feed_forward.w1.weight.detach(), init_w1)
     assert all(p.requires_grad for p in student.parameters())
     assert res.binary_mask.metadata["method"] == "R3_gates_only"
+
+
+def test_training_requires_fp32_weights(tmp_path: Path) -> None:
+    batches = make_synthetic_loader(seq_len=16, num_batches=2, batch_size=2)
+    cfg = TrainConfig(
+        warmup_steps=1,
+        seq_len=16,
+        micro_batch_size=2,
+        grad_accum_steps=1,
+        gate_steps=1,
+        recovery_steps=1,
+        loss_chunk_size=16,
+        bf16=True,
+        save_dir=tmp_path / "fp32_run",
+    )
+
+    # bf16 weights are rejected before any training step
+    bf16_student = make_tiny_lfm2(seed=30).to(torch.bfloat16)
+    with pytest.raises(ValueError, match="must be fp32"):
+        run_gate_stage(bf16_student, None, batches, cfg, device="cpu")
+    with pytest.raises(ValueError, match="must be fp32"):
+        run_recovery_stage(bf16_student, None, batches, cfg, device="cpu")
+
+    # An fp32 student with a bf16 teacher trains under bf16 autocast, as in scripts/train.py
+    student = make_tiny_lfm2(seed=30)
+    student.config._attn_implementation = "sdpa"
+    teacher = copy.deepcopy(student).to(torch.bfloat16)
+    gate_res = run_gate_stage(student, teacher, batches, cfg, device="cpu")
+    rec_res = run_recovery_stage(student, teacher, batches, cfg, device="cpu", mask=gate_res.binary_mask)
+    assert all(p.dtype == torch.float32 for p in student.parameters())
+    assert all(math.isfinite(r["total_loss"]) for r in [*gate_res.metrics, *rec_res.metrics])
